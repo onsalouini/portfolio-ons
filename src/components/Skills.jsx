@@ -52,7 +52,7 @@ export default function Skills() {
   }, [open]);
 
   return (
-    <section className="section" id="skills">
+    <section className="section" id="skills" data-grid="">
       <div className="wrap">
         <div className="section-head reveal">
           <div>

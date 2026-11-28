@@ -19,6 +19,9 @@ import CursorGlow from './components/CursorGlow';
 import Marquee from './components/Marquee';
 import Story from './components/Story';
 import Divider from './components/Divider';
+import Ambient from './components/Ambient';
+import Effects, { Arches } from './components/Effects';
+import Terminal from './components/Terminal';
 import Intro from './components/Intro';
 import { useLang } from './context/LanguageContext';
 
@@ -40,13 +43,17 @@ function Home() {
     <>
       <a className="skip-link" href="#main">{lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
       <div className="page-glow" aria-hidden="true"><span className="g1" /><span className="g2" /><span className="g3" /></div>
+      <Ambient />
+      <Effects />
       <Intro />
       <CursorGlow />
       <Navbar />
       <ToTop />
       <main id="main">
+        <Arches />
         <Hero />
         <Highlights />
+        <Terminal />
         <Marquee />
         <Story />
         <Divider />

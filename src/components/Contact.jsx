@@ -46,6 +46,7 @@ export default function Contact() {
         PUBLIC_KEY
       );
       setStatus('sent');
+      window.dispatchEvent(new CustomEvent('portfolio:confetti'));
       setForm({ name: '', email: '', message: '' });
     } catch (err) {
       setStatus('error');

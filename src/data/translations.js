@@ -54,6 +54,15 @@ export const translations = {
       next: 'Capture suivante',
     },
     stats: { label: 'Chiffres clés' },
+    term: {
+      label: 'Entraînement d’un modèle, en direct',
+      title: 'Du jeu de données au modèle servi',
+      text: 'Le modèle de santé financière de NEXUS AI : XGBoost entraîné, évalué, expliqué avec SHAP puis servi en microservice FastAPI.',
+      note: 'Rejeu illustratif de l’entraînement ; le résultat final (ROC-AUC 0,932) est celui du projet.',
+      done: 'meilleur modèle enregistré, ROC-AUC 0,932',
+      served: 'API en ligne : /predict, /explain',
+    },
+    flip: 'Survolez la bannière pour voir les points clés',
     story: {
       title: 'Mon parcours en 5 slides',
       intro: 'Un stage raconté du début à la fin : le défi, ce que j’ai construit, les résultats.',
@@ -160,6 +169,15 @@ export const translations = {
       next: 'Next screenshot',
     },
     stats: { label: 'Key figures' },
+    term: {
+      label: 'A model training, live',
+      title: 'From dataset to served model',
+      text: 'NEXUS AI’s financial-health model: XGBoost trained, evaluated, explained with SHAP, then served as a FastAPI microservice.',
+      note: 'Illustrative replay of the training; the final result (ROC-AUC 0.932) is the project’s own.',
+      done: 'best model saved, ROC-AUC 0.932',
+      served: 'API live: /predict, /explain',
+    },
+    flip: 'Hover the banner to see the highlights',
     story: {
       title: 'My journey in 5 slides',
       intro: 'One internship from start to finish: the challenge, what I built, the results.',

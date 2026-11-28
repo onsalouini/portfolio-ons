@@ -1181,3 +1181,104 @@ a.tile:hover, .tile.lift:hover, .xp.tile:hover, .skill.tile:hover, .cert-card:ho
   .marquee-track { flex-wrap: nowrap !important; width: max-content !important; }
   .marquee-track span[aria-hidden="true"] { display: flex !important; }
 }
+
+/* ==================================================================
+   Dix animations, une seule direction : rose, mauve, prune, une pointe
+   de corail et d'or. Discrètes au repos, vivantes au contact.
+================================================================== */
+
+/* ---- 3 + 4 · living background: bokeh bubbles linked like a neural network */
+.ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .9; }
+:root[data-theme="dark"] .ambient { opacity: .7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ambient { opacity: .7; } }
+
+/* ---- 5 · arches floating in the margins, in parallax */
+main { position: relative; }
+.arches { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.arch { position: absolute; border: 1.5px solid color-mix(in srgb, var(--rose) 30%, transparent); border-radius: 999px 999px 14px 14px;
+  transform: translateY(calc(var(--sy, 0) * var(--speed) * -1px)) rotate(calc(var(--i) * 4deg - 12deg)); will-change: transform;
+  animation: archFloat calc(9s + var(--i) * 1.3s) ease-in-out infinite alternate !important; }
+.arch--left { left: clamp(-60px, -2vw, -10px); }
+.arch--right { right: clamp(-60px, -2vw, -10px); }
+.arch--fill { border-color: transparent; background: linear-gradient(180deg, color-mix(in srgb, var(--rose) 16%, transparent), color-mix(in srgb, var(--plum) 8%, transparent)); }
+@keyframes archFloat { to { translate: 0 -22px; } }
+@media (max-width: 760px) { .arch { opacity: .55; } .arch:nth-child(even) { display: none; } }
+
+/* ---- 6 · a data grid that lights up around the pointer */
+[data-grid] { position: relative; isolation: isolate; }
+[data-grid]::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--rose) 70%, transparent) 1.4px, transparent 1.8px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(240px circle at var(--gx, -999px) var(--gy, -999px), #000 0%, transparent 70%);
+  mask-image: radial-gradient(240px circle at var(--gx, -999px) var(--gy, -999px), #000 0%, transparent 70%);
+  opacity: 0; transition: opacity .35s ease !important; }
+[data-grid][data-lit]::before { opacity: 1; }
+
+/* ---- 7 · a trail of little stars behind the pointer */
+.star-trail { position: fixed; inset: 0; z-index: 94; pointer-events: none; }
+.star { position: absolute; margin: -6px 0 0 -6px; background: var(--c); pointer-events: none;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 4px var(--c)); animation: starFall .8s ease-out forwards !important; }
+@keyframes starFall { from { opacity: .95; transform: translate(0, 0) scale(1) rotate(0deg); } to { opacity: 0; transform: translate(var(--dx), 26px) scale(.2) rotate(var(--rot)); } }
+
+/* ---- 8 · confetti for happy moments */
+.confetti { position: fixed; inset: 0; z-index: 250; pointer-events: none; }
+
+/* ---- 1 · an orbit of tools around the portrait */
+.orbit { position: absolute; inset: -6% -16% -4% -16%; z-index: 4; pointer-events: none; }
+.orbit__item { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  font-size: .78rem; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--tile) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rose) 22%, var(--line)); box-shadow: 0 8px 20px -12px rgba(90, 30, 70, .45);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  offset-path: ellipse(50% 50% at 50% 50%); offset-rotate: 0deg; offset-anchor: center;
+  animation: orbit 46s linear infinite !important; animation-delay: calc(var(--k) / var(--n) * -46s) !important; }
+.orbit__item i { width: 7px; height: 7px; border-radius: 50%; background: var(--grad); flex: none; }
+.orbit__item:nth-child(3n+2) i { background: var(--plum); }
+.orbit__item:nth-child(3n) i { background: var(--coral); }
+@keyframes orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@supports not (offset-path: ellipse(50% 50% at 50% 50%)) { .orbit { display: none; } }
+@media (max-width: 860px) { .orbit { inset: -4% -8% -2% -8%; } .orbit__item { font-size: .68rem; padding: 4px 9px; } .orbit__item:nth-child(n+7) { display: none; } }
+
+/* ---- 2 · the live training terminal */
+.term-section { padding-top: clamp(48px, 7vw, 88px); }
+.term-wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.term-title { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.02; }
+.term-copy p { margin-top: 14px; color: var(--ink-soft); max-width: 44ch; }
+.term-copy .term-note { font-size: .85rem; }
+.term { position: relative; margin: 0; border-radius: 20px; overflow: hidden; background: #1c0f1e; color: #f6e8f0;
+  box-shadow: 0 40px 80px -40px rgba(60, 15, 45, .65), 0 0 0 1px rgba(242, 140, 184, .18); font-family: var(--mono), ui-monospace, Consolas, monospace; font-size: .86rem; }
+.term::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 80% at 100% 0%, rgba(242, 140, 184, .16), transparent 55%); }
+.term-bar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: rgba(255, 255, 255, .05); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.term-dots { display: inline-flex; gap: 6px; }
+.term-dots i { width: 10px; height: 10px; border-radius: 50%; background: #f28cb8; }
+.term-dots i:nth-child(2) { background: #cfa6ec; }
+.term-dots i:nth-child(3) { background: #ecb898; }
+.term-path { color: #c9a9bd; font-size: .78rem; }
+.term-body { min-height: 300px; padding: 18px 20px 22px; display: grid; align-content: start; gap: 7px; }
+.term-cmd { color: #fff; }
+.term-cmd b { color: #f28cb8; margin-right: 6px; }
+.term-line { display: grid; grid-template-columns: 1.1fr 1fr 1.2fr; gap: 12px; color: #cdb6c6; animation: termIn .35s ease both !important; }
+.term-line b { color: #ffd9e8; }
+.term-meter { position: relative; height: 22px; margin-top: 6px; border-radius: 6px; background: rgba(255, 255, 255, .06); overflow: hidden; }
+.term-meter span { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, #a8326a, #cfa6ec, #ecb898); transition: transform .5s cubic-bezier(.2, .8, .2, 1) !important; }
+.term-meter em { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 700; color: #fff; font-size: .78rem; }
+.term-ok { color: #9fe0b6; animation: termIn .35s ease both !important; }
+.term-caret { display: inline-block; width: 8px; height: 1.05em; margin-left: 3px; vertical-align: text-bottom; background: #f28cb8; animation: caret 1s steps(1) infinite !important; }
+@keyframes caret { 50% { opacity: 0; } }
+@keyframes termIn { from { opacity: 0; transform: translateY(4px); } }
+@media (max-width: 860px) { .term-wrap { grid-template-columns: minmax(0, 1fr); } .term { font-size: .74rem; } .term-line { grid-template-columns: 1fr 1fr; } .term-line span:nth-child(2) { display: none; } }
+
+/* ---- 9 · project banners flip to show the highlights */
+.flip { perspective: 1200px; }
+.flip__inner { position: relative; display: grid; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2, .8, .2, 1) !important; }
+.flip__front, .flip__back { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip__back { transform: rotateY(180deg); display: grid; align-content: center; gap: 12px; padding: 22px 24px; color: #fff;
+  background: radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--ba, var(--rose)) 30%, transparent), transparent 60%), linear-gradient(125deg, var(--b2, var(--plum)) 0%, var(--b1, var(--rose-deep)) 100%); }
+.flip__metric b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 3.4vw, 3rem); line-height: 1; }
+.flip__metric span { font-size: .85rem; opacity: .9; }
+.flip__back ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: .85rem; line-height: 1.4; }
+.flip__back li { position: relative; padding-left: 16px; }
+.flip__back li::before { content: ''; position: absolute; left: 0; top: .55em; width: 8px; height: 2px; background: var(--ba, #fff); }
+@media (hover: hover) and (pointer: fine) { .proj:hover .flip__inner { transform: rotateY(180deg); } }
+
+/* ---- 10 · titles decode like data: the glyphs keep the same width */
+/* the decoding glyphs reuse each letter box, no extra width */

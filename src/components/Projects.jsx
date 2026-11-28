@@ -19,7 +19,7 @@ export default function Projects() {
   const shownOthers = filter === 'all' || filter === 'web' ? others : [];
 
   return (
-    <section className="section" id="projects">
+    <section className="section" id="projects" data-grid="">
       <div className="wrap">
         <div className="section-head reveal">
           <div>
@@ -41,7 +41,17 @@ export default function Projects() {
           <ul className="proj-grid">
             {shown.map((p, i) => (
               <li key={p.id} className={`tile lift proj tilt reveal acc-${p.domains[0]}${i === 0 && filter === 'all' ? ' wide' : ''}`}>
-                <ProjectCover domain={p.domains[0]} title={tr(p.title)} context={tr(p.context)} logo={p.logo} brand={p.brand} tagline={p.tagline && tr(p.tagline)} />
+                <div className="flip" style={p.brand ? { '--b1': p.brand[0], '--b2': p.brand[1], '--ba': p.brand[2] } : undefined}>
+                  <div className="flip__inner">
+                    <div className="flip__front">
+                      <ProjectCover domain={p.domains[0]} title={tr(p.title)} context={tr(p.context)} logo={p.logo} brand={p.brand} tagline={p.tagline && tr(p.tagline)} />
+                    </div>
+                    <div className="flip__back" aria-hidden="true">
+                      <p className="flip__metric"><b>{tr(p.metric.value)}</b><span>{tr(p.metric.label)}</span></p>
+                      <ul>{(tr(p.features) || []).slice(0, 3).map(f => <li key={f}>{f}</li>)}</ul>
+                    </div>
+                  </div>
+                </div>
                 <div className="proj-body">
                   <p className="result"><b>{tr(p.metric.value)}</b>{tr(p.metric.label)}</p>
                   <p>{tr(p.summary)}</p>

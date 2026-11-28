@@ -5,6 +5,8 @@ import photo from '../assets/photo.jpg';
 import Constellation from './Constellation';
 import { Download, GitHub, LinkedIn, Mail, Pin } from './Icons';
 
+const ORBIT = ['Python', 'PyTorch', 'XGBoost', 'SHAP', 'FastAPI', 'Hugging Face', 'React', 'Docker'];
+
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Cycles through words with a soft slide, one every 2.6 s
@@ -99,6 +101,11 @@ export default function Hero() {
             ))}
           </div>
           <span className="arch-ring" aria-hidden="true" />
+          <div className="orbit" aria-hidden="true">
+            {ORBIT.map((name, k) => (
+              <span key={name} className="orbit__item" style={{ '--k': k, '--n': ORBIT.length }}><i />{name}</span>
+            ))}
+          </div>
           <div className="portrait-arch">
             <img src={photo} alt={t.hero.photoAlt} width="880" height="1100" />
           </div>
