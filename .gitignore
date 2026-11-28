@@ -24,3 +24,7 @@ yarn-error.log*
 "public/videos/" 
 "public/videos/*.mp4" 
 "public/videos/" 
+
+# Hallmark working files
+.hallmark/
+public/.hallmark/

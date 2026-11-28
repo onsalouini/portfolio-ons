@@ -1,39 +1,61 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useLang } from '../context/LanguageContext';
+import logo from '../assets/logo-welcome.png';
 
-// The "AO" monogram draws itself, then the curtain lifts onto the hero.
-// Plays once per visit, on the home page only; index.html decides (class "intro")
-// before the first paint so the hero waits for it. Purely visual: no clicks blocked.
+// Welcome screen: the AO logo is revealed with a light sweep and a loading line,
+// then the screen parts like two curtains onto the portfolio.
+// Once per visit, home page only (index.html decides before the first paint with the
+// class "intro", so the hero waits for it). "Entrer" skips it; Escape too.
 let played = false;
+const HOLD = 2300;   // logo on screen before opening
+const OPEN = 1000;   // curtains parting
 
 export default function Intro() {
-  const [show, setShow] = useState(() => !played && document.documentElement.classList.contains('intro'));
+  const { lang } = useLang();
+  const [phase, setPhase] = useState(() => (!played && document.documentElement.classList.contains('intro') ? 'in' : 'done'));
+
+  const open = useCallback(() => setPhase(p => (p === 'in' ? 'open' : p)), []);
 
   useEffect(() => {
-    if (!show) return undefined;
-    if (!played) {
-      played = true;
-      // once every hero entrance has finished, the delay is no longer needed
-      // (coming back to the home page later must not wait again)
-      setTimeout(() => document.documentElement.classList.remove('intro'), 4000);
-    }
-    const hide = setTimeout(() => setShow(false), 1700);
-    return () => clearTimeout(hide);
-  }, [show]);
+    if (phase !== 'in') return undefined;
+    played = true;
+    document.body.style.overflow = 'hidden';
+    const t = setTimeout(open, HOLD);
+    const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter') open(); };
+    document.addEventListener('keydown', onKey);
+    return () => { clearTimeout(t); document.removeEventListener('keydown', onKey); };
+  }, [phase, open]);
 
-  if (!show) return null;
+  useEffect(() => {
+    if (phase !== 'open') return undefined;
+    document.body.style.overflow = '';
+    // the hero's entrance starts now
+    document.documentElement.classList.add('intro-open');
+    const t = setTimeout(() => {
+      setPhase('done');
+      document.documentElement.classList.remove('intro', 'intro-open');
+    }, OPEN);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  if (phase === 'done') return null;
   return (
-    <div className="intro-curtain" aria-hidden="true">
-      <svg viewBox="0 0 240 160" className="intro-mark">
-        <defs>
-          <linearGradient id="introGrad" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" style={{ stopColor: 'var(--rose)' }} />
-            <stop offset=".55" style={{ stopColor: 'var(--plum)' }} />
-            <stop offset="1" style={{ stopColor: 'var(--coral)' }} />
-          </linearGradient>
-        </defs>
-        <text x="120" y="118" textAnchor="middle">AO</text>
-        <line x1="70" x2="170" y1="140" y2="140" />
-      </svg>
+    <div className="welcome" data-phase={phase} role="dialog" aria-label={lang === 'fr' ? 'Bienvenue' : 'Welcome'}>
+      <span className="welcome__panel welcome__panel--l" aria-hidden="true" />
+      <span className="welcome__panel welcome__panel--r" aria-hidden="true" />
+      <span className="welcome__glow welcome__glow--a" aria-hidden="true" />
+      <span className="welcome__glow welcome__glow--b" aria-hidden="true" />
+      <div className="welcome__center">
+        <p className="welcome__hello">{lang === 'fr' ? 'Bienvenue' : 'Welcome'}</p>
+        <div className="welcome__logo">
+          <img src={logo} alt="Ons Alouini, Data & AI Engineer" width="900" height="597" />
+          <span className="welcome__shine" aria-hidden="true" />
+        </div>
+        <span className="welcome__bar" aria-hidden="true"><span /></span>
+        <button type="button" className="welcome__skip" onClick={open}>
+          {lang === 'fr' ? 'Entrer' : 'Enter'}
+        </button>
+      </div>
     </div>
   );
 }

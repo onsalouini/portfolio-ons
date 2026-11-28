@@ -1029,3 +1029,155 @@ a.tile:hover, .tile.lift:hover, .xp.tile:hover, .skill.tile:hover, .cert-card:ho
   .xp-list::after { transform: scaleY(1); box-shadow: none; }
   .copy-btn.is-done::after { display: none; }
 }
+
+/* ==================================================================
+   « Mon parcours en 5 slides » (slides skill: a short case study deck)
+================================================================== */
+:root { --stage-a: #2a1330; --stage-b: #6d2257; --stage-ink: #fdf3f8; --stage-soft: #e9cfe0; --stage-line: rgba(253, 243, 248, .22); }
+
+.deck { position: relative; overflow: hidden; isolation: isolate; border-radius: var(--r-lg); padding: clamp(20px, 3vw, 36px);
+  background: linear-gradient(135deg, var(--stage-a) 0%, var(--stage-b) 100%); color: var(--stage-ink);
+  box-shadow: 0 40px 80px -40px rgba(60, 15, 45, .55); outline: none; touch-action: pan-y; }
+.deck:focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; }
+
+.deck-progress { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 clamp(20px, 3vw, 32px); padding: 0; list-style: none; }
+.deck-progress li { position: relative; height: 3px; border-radius: 3px; overflow: hidden; background: var(--stage-line); }
+.deck-progress li::after { content: ''; position: absolute; inset: 0; background: var(--stage-ink); transform-origin: left; transform: scaleX(0); }
+.deck-progress li[data-state="done"]::after { transform: scaleX(1); }
+.deck-progress li[data-state="now"]::after { animation: fillBar var(--dur) linear forwards; animation-play-state: paused; }
+.deck-progress li[data-state="now"][data-running="true"]::after { animation-play-state: running; }
+@keyframes fillBar { to { transform: scaleX(1); } }
+
+.deck-stage { position: relative; display: grid; min-height: clamp(360px, 42vw, 440px); }
+.slide { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; max-width: 920px; padding-right: clamp(0px, 8vw, 120px);
+  opacity: 0; transform: translateX(40px); visibility: hidden; transition: opacity .55s ease, transform .7s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .7s; }
+.slide[data-active="true"] { opacity: 1; transform: none; visibility: visible; transition: opacity .55s ease .1s, transform .7s cubic-bezier(.2, .8, .2, 1) .1s, visibility 0s; }
+.slide[data-active="true"] > * { animation: slideItem .7s cubic-bezier(.2, .8, .2, 1) both; }
+.slide[data-active="true"] > :nth-child(2) { animation-delay: .12s; }
+.slide[data-active="true"] > :nth-child(3) { animation-delay: .2s; }
+.slide[data-active="true"] > :nth-child(4) { animation-delay: .28s; }
+.slide[data-active="true"] > :nth-child(5) { animation-delay: .36s; }
+@keyframes slideItem { from { opacity: 0; transform: translateY(14px); } }
+
+.slide-kicker { display: inline-flex; align-items: baseline; gap: 12px; font-weight: 600; color: var(--stage-soft); font-size: .95rem; }
+.slide-kicker span { font-family: var(--serif); font-size: 2.6rem; line-height: .8; color: var(--stage-ink); }
+.slide-title { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: .98; letter-spacing: -0.02em; color: var(--stage-ink); }
+.slide-extra { color: var(--stage-soft); font-weight: 600; }
+.slide-body { font-size: clamp(1.15rem, 1.8vw, 1.45rem); line-height: 1.5; max-width: 40ch; color: var(--stage-ink); }
+.slide-list { display: grid; gap: 14px; margin: 4px 0 0; padding: 0; list-style: none; max-width: 70ch; }
+.slide-list li { position: relative; padding-left: 28px; font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.55; }
+.slide-list li::before { content: ''; position: absolute; left: 0; top: .55em; width: 14px; height: 2px; background: var(--stage-soft); }
+.slide-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 40px); margin: 8px 0 0; }
+.slide-figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; padding-top: 16px; border-top: 1px solid var(--stage-line); }
+.slide-figures dd { margin: 0; font-family: var(--serif); font-size: clamp(2.8rem, 6vw, 4.8rem); line-height: .9; color: var(--stage-ink); white-space: nowrap; }
+.slide-figures dt { font-size: .95rem; line-height: 1.45; color: var(--stage-soft); }
+.slide .text-link { color: var(--stage-ink); align-self: flex-start; text-decoration: underline; text-underline-offset: 4px; }
+.slide .text-link:hover { color: var(--stage-soft); }
+.slide-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.slide-cta .btn-primary { background: var(--stage-ink); color: var(--stage-a); }
+.slide-cta .btn-ghost { background: transparent; color: var(--stage-ink); border-color: var(--stage-line); }
+.slide-cta .btn-ghost:hover { border-color: var(--stage-ink); color: var(--stage-ink); }
+
+.deck-glow { position: absolute; z-index: -1; right: -12%; top: -30%; width: 55%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(242, 140, 184, .45), rgba(207, 166, 236, .18) 55%, transparent); filter: blur(10px); animation: deckGlow 14s ease-in-out infinite alternate; }
+@keyframes deckGlow { to { transform: translate(-60%, 45%) scale(1.15); } }
+
+.deck-controls { display: flex; align-items: center; gap: 10px; margin-top: clamp(18px, 3vw, 28px); padding-top: 18px; border-top: 1px solid var(--stage-line); }
+.deck-controls .icon-btn { background: transparent; border-color: var(--stage-line); color: var(--stage-ink); flex: none; }
+.deck-controls .icon-btn:hover { border-color: var(--stage-ink); color: var(--stage-ink); }
+.deck-controls .icon-btn:focus-visible { outline-color: var(--stage-ink); }
+.deck-dots { display: flex; flex: 1; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.deck-dots button { min-height: 40px; padding: 0 14px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--stage-soft); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
+.deck-dots button:hover { color: var(--stage-ink); border-color: var(--stage-line); }
+.deck-dots button[aria-current="true"] { background: var(--stage-ink); color: var(--stage-a); }
+.deck-dots button:focus-visible { outline: 2px solid var(--stage-ink); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .slide { padding-right: 0; }
+  .slide-figures { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .slide-figures dd { font-size: 2.6rem; }
+  .deck-stage { min-height: 520px; }
+  .deck-dots span { display: none; }
+  .deck-dots button { width: 12px; min-height: 12px; height: 12px; padding: 0; border-radius: 50%; background: var(--stage-line); position: relative; }
+  .deck-dots button::before { content: ''; position: absolute; inset: -16px; }
+  .deck-dots button[aria-current="true"] { background: var(--stage-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide[data-active="true"] { transition: none; transform: none; }
+  .slide[data-active="true"] > * { animation: none; }
+  .deck-glow, .deck-progress li[data-state="now"]::after { animation: none; }
+  .deck-progress li[data-state="now"]::after { transform: scaleX(1); }
+}
+
+/* ==================================================================
+   Écran d'accueil (logo) et bandes de séparation toujours animées
+   Ons asked for these two to always move: their animations are marked
+   !important so they also run when the system reduces motion.
+================================================================== */
+
+/* the hero waits behind the welcome screen, then plays when the curtains part */
+:root.intro { --intro: 0s; }
+:root.intro:not(.intro-open) .hero *, :root.intro:not(.intro-open) .hero *::before, :root.intro:not(.intro-open) .hero *::after { animation-play-state: paused !important; }
+
+.welcome { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; overflow: hidden; color: #6d2257; }
+.welcome__panel { position: absolute; top: 0; bottom: 0; width: 50.5%; z-index: 0; transition: transform 1s cubic-bezier(.77, 0, .18, 1) !important; }
+.welcome__panel--l { left: 0; background: linear-gradient(90deg, #f8dce8 0%, #fcf6f8 100%); box-shadow: inset -1px 0 0 rgba(168, 50, 106, .25); }
+.welcome__panel--r { right: 0; background: linear-gradient(270deg, #ece0f6 0%, #fcf6f8 100%); box-shadow: inset 1px 0 0 rgba(168, 50, 106, .25); }
+.welcome[data-phase="open"] .welcome__panel--l { transform: translateX(-101%); }
+.welcome[data-phase="open"] .welcome__panel--r { transform: translateX(101%); }
+
+.welcome__glow { position: absolute; z-index: 1; width: 46vmax; aspect-ratio: 1; border-radius: 50%; filter: blur(60px); pointer-events: none; opacity: .75;
+  animation: welcomeDrift 6s ease-in-out infinite alternate !important; transition: opacity .6s ease !important; }
+.welcome__glow--a { left: -10vmax; top: -12vmax; background: #f3b6cf; }
+.welcome__glow--b { right: -12vmax; bottom: -14vmax; background: #d9c2f0; animation-delay: -3s !important; }
+.welcome[data-phase="open"] .welcome__glow { opacity: 0; }
+@keyframes welcomeDrift { to { transform: translate(6vmax, 5vmax) scale(1.12); } }
+
+.welcome__center { position: relative; z-index: 2; display: grid; justify-items: center; gap: 18px; padding: 24px;
+  transition: opacity .5s ease !important, transform .8s cubic-bezier(.2, .8, .2, 1) !important, filter .5s ease !important; }
+.welcome[data-phase="open"] .welcome__center { opacity: 0; transform: scale(1.12); }
+
+.welcome__hello { font-family: var(--serif); font-style: italic; font-size: clamp(1.3rem, 2.4vw, 1.8rem); letter-spacing: .02em; color: #a8326a;
+  animation: welcomeUp .8s cubic-bezier(.2, .8, .2, 1) .1s both !important; }
+.welcome__logo { position: relative; width: min(76vw, 460px); overflow: hidden; animation: welcomeZoom 1.8s cubic-bezier(.2, .8, .2, 1) both !important; }
+.welcome__logo img { display: block; width: 100%; height: auto; animation: welcomeWipe 1.3s cubic-bezier(.65, 0, .35, 1) .25s both !important; }
+.welcome__shine { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .9) 50%, transparent 62%); transform: translateX(-120%);
+  animation: welcomeShine 1.4s ease-in-out 1.2s both !important; }
+.welcome__bar { width: 200px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(109, 34, 87, .15); }
+.welcome__bar span { display: block; height: 100%; background: linear-gradient(90deg, #a8326a, #8a4b9c, #e98a74); transform-origin: left; animation: welcomeBar 2.1s ease-in-out .15s both !important; }
+.welcome__skip { min-height: 40px; padding: 0 22px; border: 1px solid rgba(109, 34, 87, .3); border-radius: 999px; background: rgba(255, 255, 255, .5); color: #6d2257; font: inherit; font-weight: 600; cursor: pointer;
+  animation: welcomeUp .5s ease .9s both !important; transition: background-color .2s, border-color .2s !important; }
+.welcome__skip:hover { background: #fff; border-color: #6d2257; }
+.welcome__skip:focus-visible { outline: 2px solid #a8326a; outline-offset: 3px; }
+
+@keyframes welcomeUp { from { opacity: 0; transform: translateY(12px); } }
+@keyframes welcomeZoom { from { transform: scale(.9); opacity: 0; } 40% { opacity: 1; } to { transform: none; } }
+@keyframes welcomeWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes welcomeShine { to { transform: translateX(120%); } }
+@keyframes welcomeBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---- separation bands: a wave of light that keeps flowing */
+.divider { position: relative; height: 64px; margin-top: clamp(56px, 7vw, 104px); overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.divider__wave { position: absolute; left: 0; top: 2px; width: 200%; height: 60px; overflow: visible; animation: waveSlide 22s linear infinite !important; }
+.divider--flip .divider__wave { animation-direction: reverse !important; }
+.divider__base { fill: none; stroke: var(--line); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.divider__flow { fill: none; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 320 580; animation: waveFlow 5s linear infinite !important; }
+.divider__spark { position: absolute; left: 0; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--rose);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rose) 22%, transparent), 0 0 18px 6px color-mix(in srgb, var(--rose) 45%, transparent);
+  animation: sparkX 9s linear infinite !important, sparkY 1.6s ease-in-out infinite alternate !important; }
+.divider--flip .divider__spark { animation-direction: reverse, alternate !important; background: var(--plum); }
+@keyframes waveSlide { to { transform: translateX(-50%); } }
+@keyframes waveFlow { to { stroke-dashoffset: -900; } }
+@keyframes sparkX { from { transform: translateX(-20px); } to { transform: translateX(calc(100vw + 20px)); } }
+@keyframes sparkY { from { translate: 0 -12px; } to { translate: 0 12px; } }
+
+/* ---- the marquee band never stops either */
+.marquee:hover .marquee-track { animation-play-state: running; }
+.marquee-track { animation: marquee 52s linear infinite !important; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { flex-wrap: nowrap !important; width: max-content !important; }
+  .marquee-track span[aria-hidden="true"] { display: flex !important; }
+}

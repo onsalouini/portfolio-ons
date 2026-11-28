@@ -17,6 +17,8 @@ import ProjectDetail from './components/ProjectDetail';
 import ToTop from './components/ToTop';
 import CursorGlow from './components/CursorGlow';
 import Marquee from './components/Marquee';
+import Story from './components/Story';
+import Divider from './components/Divider';
 import Intro from './components/Intro';
 import { useLang } from './context/LanguageContext';
 
@@ -46,11 +48,18 @@ function Home() {
         <Hero />
         <Highlights />
         <Marquee />
+        <Story />
+        <Divider />
         <Experience />
+        <Divider flip />
         <Projects />
+        <Divider />
         <Skills />
+        <Divider flip />
         <Education />
+        <Divider />
         <Certifications />
+        <Divider flip />
         <Contact />
       </main>
       <Footer />

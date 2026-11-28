@@ -54,6 +54,13 @@ export const translations = {
       next: 'Capture suivante',
     },
     stats: { label: 'Chiffres clés' },
+    story: {
+      title: 'Mon parcours en 5 slides',
+      intro: 'Un stage raconté du début à la fin : le défi, ce que j’ai construit, les résultats.',
+      s1: 'Qui je suis', s2: 'Le défi', s3: 'Ce que j’ai construit', s4: 'Les résultats', s5: 'La suite',
+      nextTitle: 'Mon prochain défi, dans votre équipe ?',
+      prev: 'Slide précédente', next: 'Slide suivante', pause: 'Mettre en pause', play: 'Lancer le défilement', goto: 'Aller à la slide',
+    },
     skills: {
       title: 'Compétences',
       intro: 'Cliquez sur une compétence pour voir où je l’ai mise en pratique.',
@@ -153,6 +160,13 @@ export const translations = {
       next: 'Next screenshot',
     },
     stats: { label: 'Key figures' },
+    story: {
+      title: 'My journey in 5 slides',
+      intro: 'One internship from start to finish: the challenge, what I built, the results.',
+      s1: 'Who I am', s2: 'The challenge', s3: 'What I built', s4: 'The results', s5: 'What’s next',
+      nextTitle: 'My next challenge, on your team?',
+      prev: 'Previous slide', next: 'Next slide', pause: 'Pause', play: 'Play the slides', goto: 'Go to slide',
+    },
     skills: {
       title: 'Skills',
       intro: 'Click a skill to see where I put it into practice.',
