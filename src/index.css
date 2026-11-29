@@ -1282,3 +1282,24 @@ main { position: relative; }
 
 /* ---- 10 · titles decode like data: the glyphs keep the same width */
 /* the decoding glyphs reuse each letter box, no extra width */
+
+/* ---- parcours académique: a giant year behind each stage, years as the timeline */
+.slide { position: relative; }
+.slide-year { position: absolute; right: -2%; bottom: -6%; z-index: -1; pointer-events: none; font-family: var(--serif); font-size: clamp(7rem, 18vw, 15rem); line-height: .8; letter-spacing: -0.04em;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(253, 243, 248, .22); }
+.slide[data-active="true"] .slide-year { animation: yearIn 1.1s cubic-bezier(.2, .8, .2, 1) both !important; }
+@keyframes yearIn { from { opacity: 0; transform: translateX(60px) scale(.94); } }
+.slide-kicker span { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.slide-note { max-width: 52ch; color: var(--stage-soft); font-size: 1rem; line-height: 1.5; }
+.deck-years button span { display: inline; }
+.deck-years button { font-variant-numeric: tabular-nums; }
+.deck-years { position: relative; }
+/* Ons wants this section always moving: the stage keeps its motion even when the system reduces animations */
+.slide { transition: opacity .55s ease, transform .7s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .7s !important; }
+.slide[data-active="true"] { transition: opacity .55s ease .1s, transform .7s cubic-bezier(.2, .8, .2, 1) .1s, visibility 0s !important; }
+.slide[data-active="true"] > :not(.slide-year) { animation: slideItem .7s cubic-bezier(.2, .8, .2, 1) both !important; }
+.deck-progress li[data-state="now"]::after { animation: fillBar var(--dur) linear forwards !important; animation-play-state: paused !important; }
+.deck-progress li[data-state="now"][data-running="true"]::after { animation-play-state: running !important; }
+.deck-glow { animation: deckGlow 14s ease-in-out infinite alternate !important; }
+@media (prefers-reduced-motion: reduce) { .slide:not([data-active="true"]) { transform: translateX(40px); } .deck-progress li[data-state="now"]::after { transform: scaleX(0); } }
+@media (max-width: 760px) { .slide-year { font-size: 7rem; bottom: 2%; } .deck-years span { display: none; } }

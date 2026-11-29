@@ -1,49 +1,51 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useLang } from '../context/LanguageContext';
-import { personal, projects, experience } from '../data/portfolioData';
-import { navigateWithTransition } from '../viewTransition';
+import { personal, education, certifications, activities } from '../data/portfolioData';
 import { ChevronLeft, ChevronRight, Play, Download } from './Icons';
 import SplitTitle from './SplitTitle';
 
-const DURATION = 7000; // ms per slide when playing
+const DURATION = 6500; // ms per stage
 
-// "Mon parcours en 5 slides": a short case study (hook, challenge, build, results, next),
-// told only with facts already on the site. Prev / next / pause controls, arrow keys,
-// swipe; it stops on hover and focus, and never plays by itself under reduced motion.
+// "Mon parcours académique": five stages in order (bac, prépa, engineering school,
+// certifications and projects, what comes next), playing by themselves. Every fact
+// comes from the data file. Prev / next / pause, the years as a clickable timeline,
+// arrow keys and swipe; it waits while the keyboard is inside it.
+const split = s => { const [a, ...b] = s.split(' — '); return [a, b.join(' — ')]; };
+
 export default function Story() {
   const { t, tr } = useLang();
-  const navigate = useNavigate();
-  const nexus = projects.find(p => p.id === 'nexus-ai');
-  const anypli = experience[0];
-  const feats = tr(nexus.features);
+  const [esprim, prepa, bac] = education;
+  const [bacTitle, bacExtra] = split(tr(bac.degree));
+  const [prepaTitle, prepaExtra] = split(tr(prepa.degree));
+  const [engTitle, engExtra] = split(tr(esprim.degree));
+  const certs = certifications.filter(c => c.featured);
+  const [bal, hack] = activities;
 
   const slides = [
-    { key: 'hook', kicker: t.story.s1, title: personal.name, body: tr(personal.headline), extra: tr(personal.role) },
-    { key: 'challenge', kicker: t.story.s2, title: tr(nexus.title), body: tr(nexus.summary), extra: tr(nexus.context) },
-    { key: 'build', kicker: t.story.s3, list: tr(anypli.points).slice(1, 3) },
-    { key: 'results', kicker: t.story.s4, figures: [
-      { value: tr(nexus.metric.value), label: feats[0] },
-      { value: '89 %', label: feats[1] },
-      { value: '39', label: feats[5] },
-    ] },
-    { key: 'next', kicker: t.story.s5, title: t.story.nextTitle, body: tr(personal.availability) },
+    { key: 'bac', year: '2022', kicker: t.story.s1, title: bacTitle, extra: bacExtra, body: `${tr(bac.school)}, ${bac.place}` },
+    { key: 'prepa', year: '2022 – 2024', kicker: t.story.s2, title: prepaTitle, extra: prepaExtra, body: `${tr(prepa.school)}, ${prepa.place}`, note: tr(prepa.note) },
+    { key: 'school', year: '2024', kicker: t.story.s3, title: engTitle, extra: engExtra, body: `${tr(esprim.school)}, ${esprim.place} · ${tr(esprim.period)}`, note: tr(esprim.note) },
+    { key: 'proof', year: '2025 – 2026', kicker: t.story.s4, list: [
+      ...certs.map(c => `${c.title} · ${tr(c.date)}`),
+      `${tr(bal.title)} · ${tr(bal.role)}`,
+      `${tr(hack.title)} · ${tr(hack.role)}`,
+    ], link: bal.projectId },
+    { key: 'next', year: '2027', kicker: t.story.s5, title: t.story.nextTitle, body: tr(personal.availability) },
   ];
 
-  const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [i, setI] = useState(0);
-  const [playing, setPlaying] = useState(!reduce);
-  const [held, setHeld] = useState(false); // hover or focus inside
+  const [playing, setPlaying] = useState(true);
+  const [held, setHeld] = useState(false); // keyboard focus inside
   const [visible, setVisible] = useState(false);
   const deck = useRef(null);
-  const go = n => setI(n);
   const step = useCallback(d => setI(v => (v + d + slides.length) % slides.length), [slides.length]);
 
   // play only while on screen
   useEffect(() => {
     const el = deck.current;
-    if (!el || !('IntersectionObserver' in window)) return undefined;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.35 });
+    if (!el || !('IntersectionObserver' in window)) { setVisible(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.3 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -64,7 +66,6 @@ export default function Story() {
     start.current = null;
     if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
   };
-
   const onKey = e => {
     if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
@@ -88,12 +89,11 @@ export default function Story() {
           aria-label={t.story.title}
           tabIndex={0}
           onKeyDown={onKey}
-          onPointerEnter={() => setHeld(true)}
-          onPointerLeave={() => setHeld(false)}
-          onFocus={() => setHeld(true)}
+          onFocus={e => { if (e.target.matches(':focus-visible')) setHeld(true); }}
           onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}
           onPointerDown={onDown}
           onPointerUp={onUp}
+          data-slide={i}
         >
           <ol className="deck-progress" aria-hidden="true">
             {slides.map((s, n) => (
@@ -111,22 +111,17 @@ export default function Story() {
                 aria-hidden={n !== i}
                 data-active={n === i}
               >
-                <p className="slide-kicker"><span>{String(n + 1).padStart(2, '0')}</span>{s.kicker}</p>
+                <span className="slide-year" aria-hidden="true">{s.year.split(' – ').pop()}</span>
+                <p className="slide-kicker"><span>{s.year}</span>{s.kicker}</p>
                 {s.title && <h3 className="slide-title">{s.title}</h3>}
                 {s.extra && <p className="slide-extra">{s.extra}</p>}
                 {s.body && <p className="slide-body">{s.body}</p>}
+                {s.note && <p className="slide-note">{s.note}</p>}
                 {s.list && (
                   <ul className="slide-list">{s.list.map(x => <li key={x}>{x}</li>)}</ul>
                 )}
-                {s.figures && (
-                  <dl className="slide-figures">
-                    {s.figures.map(f => (
-                      <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>
-                    ))}
-                  </dl>
-                )}
-                {s.key === 'challenge' && (
-                  <Link className="text-link" to="/projet/nexus-ai" onClick={e => navigateWithTransition(e, navigate, '/projet/nexus-ai')}>{t.projects.details}</Link>
+                {s.link && (
+                  <Link className="text-link" to={`/projet/${s.link}`}>{t.certs.seeProject}</Link>
                 )}
                 {s.key === 'next' && (
                   <div className="slide-cta">
@@ -141,10 +136,10 @@ export default function Story() {
 
           <div className="deck-controls">
             <button type="button" className="icon-btn" onClick={() => step(-1)} aria-label={t.story.prev}><ChevronLeft /></button>
-            <div className="deck-dots" role="group" aria-label={t.story.goto}>
+            <div className="deck-dots deck-years" role="group" aria-label={t.story.goto}>
               {slides.map((s, n) => (
-                <button key={s.key} type="button" aria-current={n === i ? 'true' : undefined} aria-label={`${t.story.goto} ${n + 1} : ${s.kicker}`} onClick={() => go(n)}>
-                  <span>{s.kicker}</span>
+                <button key={s.key} type="button" aria-current={n === i ? 'true' : undefined} aria-label={`${t.story.goto} ${n + 1} : ${s.kicker}, ${s.year}`} onClick={() => setI(n)}>
+                  <span>{s.year}</span>
                 </button>
               ))}
             </div>
