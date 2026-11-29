@@ -135,6 +135,44 @@ export const projects = [
     video: 'rdG9o6cFJJs',
   },
   {
+    id: 'multi-agent-tutor',
+    brand: ['#0b1f4d', '#1d4fbf', '#f2b632'],
+    tagline: { fr: 'RAG · LangGraph · Quiz & flashcards', en: 'RAG · LangGraph · Quizzes & flashcards' },
+    logo: '/projects/multi-agent-tutor-logo.png',
+    title: 'Multi-Agent Tutor',
+    domains: ['nlp', 'ml'],
+    context: { fr: "Projet d'équipe (5) · en cours", en: 'Team project (5) · ongoing' },
+    metric: { value: { fr: '6 agents', en: '6 agents' }, label: { fr: 'graphe LangGraph, réponses citées [Slide N]', en: 'LangGraph graph, answers cited [Slide N]' } },
+    summary: {
+      fr: 'Tuteur multi-agent à la NotebookLM : on dépose un cours PDF ou PPTX et il l’explique slide par slide.',
+      en: 'A NotebookLM-style multi-agent tutor: upload a PDF or PPTX course and it explains it slide by slide.',
+    },
+    description: {
+      fr: "Multi-Agent Tutor transforme un support de cours (PDF ou PPTX) en tuteur personnel : pour chaque slide, une explication pédagogique à trois niveaux, des réponses aux questions qui citent leurs slides sources, des quiz et des flashcards, et des ressources complémentaires. L'ingestion est multimodale (texte, OCR des slides scannées, figures décrites par un VLM), la recherche est hybride (bge-m3 + BM25, reranker) sur Qdrant, et un graphe LangGraph orchestre six agents, dont un Critic qui vérifie la fidélité au cours. Le tout tourne avec un LLM local et a été testé sur un corpus de 47 cours réels et 160 questions d'évaluation. J'y ai conçu le schéma de données commun, plusieurs agents (Explainer, Q&A, Critic) et l'évaluation, et je relis les contributions de l'équipe.",
+      en: "Multi-Agent Tutor turns course material (PDF or PPTX) into a personal tutor: for each slide, a pedagogical explanation at three levels, answers that cite their source slides, quizzes and flashcards, and extra resources. Ingestion is multimodal (text, OCR for scanned slides, figures described by a VLM), retrieval is hybrid (bge-m3 + BM25, reranker) on Qdrant, and a LangGraph graph orchestrates six agents, including a Critic that checks faithfulness to the course. It runs on a local LLM and was tested on a corpus of 47 real courses and 160 evaluation questions. I designed the shared data schema, several agents (Explainer, Q&A, Critic) and the evaluation, and I review the team's contributions.",
+    },
+    features: {
+      fr: [
+        'Explication de chaque slide à 3 niveaux (débutant, intermédiaire, avancé)',
+        'Q&A avec citations [Slide N] et refus quand la réponse n’est pas dans le cours',
+        'Agent Critic qui vérifie la fidélité des réponses au cours',
+        'Quiz et flashcards (niveaux de Bloom), révision SM-2 et export Anki',
+        'Recherche hybride bge-m3 + BM25 avec reranker, index Qdrant',
+        'Ingestion multimodale : OCR, figures décrites par un VLM, formules en KaTeX',
+      ],
+      en: [
+        'Each slide explained at 3 levels (beginner, intermediate, advanced)',
+        'Q&A with [Slide N] citations, refusing when the answer is not in the course',
+        'A Critic agent that checks the answers stay faithful to the course',
+        'Quizzes and flashcards (Bloom levels), SM-2 review and Anki export',
+        'Hybrid retrieval bge-m3 + BM25 with a reranker, Qdrant index',
+        'Multimodal ingestion: OCR, figures described by a VLM, formulas in KaTeX',
+      ],
+    },
+    tech: ['Python', 'LangGraph', 'RAG', 'Qdrant', 'sentence-transformers', 'llama.cpp', 'FastAPI', 'React'],
+    github: 'https://github.com/multi-agent-tutor/Multi-Agent-Tutor-DL',
+  },
+  {
     id: 'saferoad-ai',
     gallery: [
       { src: 'saferoad-drive', caption: { fr: 'Mode conduite : indice de risque et meilleur départ', en: 'Drive mode: risk score and best departure time' } },

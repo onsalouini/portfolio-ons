@@ -1303,3 +1303,10 @@ main { position: relative; }
 .deck-glow { animation: deckGlow 14s ease-in-out infinite alternate !important; }
 @media (prefers-reduced-motion: reduce) { .slide:not([data-active="true"]) { transform: translateX(40px); } .deck-progress li[data-state="now"]::after { transform: scaleX(0); } }
 @media (max-width: 760px) { .slide-year { font-size: 7rem; bottom: 2%; } .deck-years span { display: none; } }
+
+/* ---- titles: letters fall gently into place out of a soft blur (nothing else) */
+.split-title .st-char { opacity: 0; transform: translateY(-.32em); filter: blur(6px);
+  transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1), filter .6s ease; transition-delay: calc(var(--c) * 35ms + 100ms); }
+.reveal[data-shown] .split-title .st-char { opacity: 1; transform: none; filter: none; }
+.split-title:hover .st-char, .split-title:hover .st-char:nth-child(odd) { transform: none; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .split-title .st-char { opacity: 1; transform: none; filter: none; } }
